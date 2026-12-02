@@ -909,7 +909,7 @@ function renderOpts(){const L=$('#olist');L.innerHTML='';
   const [m,p]=r.querySelectorAll('.step button');m.onclick=()=>{o.w=Math.max(1,o.w-1);save();renderOpts();draw()};p.onclick=()=>{o.w=Math.min(6,o.w+1);save();renderOpts();draw()};
   r.querySelector('.x').onclick=()=>delOpt(i);L.appendChild(r)})}
 function addOpt(){const v=$('#nw').value.trim();if(!v||opts.length>=16)return;opts.push({l:v,w:1});$('#nw').value='';save();renderOpts();draw()}
-$('#add').onclick=addOpt;$('#nw').onkeydown=e=>{if(e.key==='Enter')addOpt()};
+$('#add').onclick=addOpt;$('#nw').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)addOpt()};
 $('#pre').innerHTML=Object.keys(PRE).map(k=>`<button class="chip">${k}</button>`).join('');
 $$('#pre .chip').forEach(b=>b.onclick=()=>{if(spinning)return;opts=PRE[b.textContent].map(l=>({l,w:1}));save();renderOpts();draw();$('#wres').innerHTML='<span class="muted">Spin the wheel</span>'});
 const tg=$('#rm');tg.classList.toggle('on',rmAfter);tg.onclick=()=>{rmAfter=!rmAfter;tg.classList.toggle('on',rmAfter);store.set('d.rm',rmAfter)};
@@ -1389,7 +1389,7 @@ function applyStatusBar(){document.documentElement.classList.toggle('sbar',sbar)
 bindTg('#sbar',()=>sbar,v=>{sbar=v;store.set('d.sbar',v);applyStatusBar()});
 applyStatusBar();
 $('#pnames').value=pnm.join(', ');
-$('#pnames').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#pset').click()}};
+$('#pnames').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('#pset').click()}};
 $('#pset').onclick=()=>{pnm=$('#pnames').value.split(',').map(s=>s.trim().slice(0,14)).filter(Boolean).slice(0,10);store.set('d.names',pnm);if(pnm.length>=2)bn=pnm.length;renderBottle();toast(pnm.length>=2?'Players set':'Using numbers')};
 /* tilt */
 function onTilt(e){const g=Math.max(-30,Math.min(30,e.gamma||0))/30,b=Math.max(-30,Math.min(30,(e.beta||0)-40))/30;if(tiltRaf)return;tiltRaf=requestAnimationFrame(()=>{tiltRaf=0;R.setProperty('--tx',g.toFixed(2));R.setProperty('--ty',b.toFixed(2))})}
@@ -1406,7 +1406,7 @@ function closePop(){const p=$('#pop');if(p)p.remove()}
 function editOpt(i){if(spinning)return;closePop();const o=opts[i],d=document.createElement('div');d.id='pop';d.className='glass';d.innerHTML='<div class="lbl">Rename option</div><input type="text" maxlength="24" aria-label="Option name"><div class="chips" style="margin:14px 0 0;justify-content:center"><button class="chip" data-a="s">Save</button><button class="chip" data-a="d">Delete</button><button class="chip" data-a="c">Cancel</button></div>';const inp=d.querySelector('input');inp.value=o.l;document.body.appendChild(d);inp.focus();inp.select();
  const commit=()=>{const v=inp.value.trim();if(v){o.l=v.slice(0,24);save();renderOpts();draw()}closePop()};
  d.onclick=e=>{const a=e.target.dataset&&e.target.dataset.a;if(a==='s')commit();else if(a==='d'){closePop();delOpt(i)}else if(a==='c')closePop()};
- inp.onkeydown=e=>{if(e.key==='Enter')commit();if(e.key==='Escape')closePop()}}
+ inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229)commit();if(e.key==='Escape')closePop()}}
 function sliceAt(cx,cy){const r=cv.getBoundingClientRect(),dx=cx-r.left-r.width/2,dy=cy-r.top-r.height/2,d=Math.hypot(dx,dy)/(r.width/2);if(d>.94||d<.15)return -1;const f=((((Math.atan2(dy,dx)+Math.PI/2-rot)%TAU)+TAU)%TAU)/TAU,tot=opts.reduce((a,o)=>a+o.w,0);let c=0;for(let i=0;i<opts.length;i++){c+=opts[i].w/tot;if(f<c)return i}return opts.length-1}
 let tp=null;
 cv.addEventListener('pointerdown',e=>{if(spinning)return;const x=e.clientX,y=e.clientY;tp={x,y,moved:false,done:false};tp.t=setTimeout(()=>{if(tp&&!tp.moved){const i=sliceAt(x,y);if(i>=0){tp.done=true;buzz(15);delOpt(i)}}},550)});
@@ -1916,7 +1916,7 @@ function renderAll(){
  if(!q||!k)return;
  q.oninput=()=>{allQ=q.value;renderAll()};
  q.onkeydown=e=>{
-  if(e.key==='Enter'){const t=$('#allgrid .gtile');if(t){e.preventDefault();t.click()}}
+  if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){const t=$('#allgrid .gtile');if(t){e.preventDefault();t.click()}}
   if(e.key==='Escape'&&q.value){e.preventDefault();q.value='';allQ='';renderAll()}
  };
  k.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
