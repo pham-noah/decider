@@ -30,7 +30,7 @@
 
   function buildSlots() {
     const host = $('hcHand');
-    host.innerHTML = '';
+    host.replaceChildren();
     slots = [0, 1].map(() => {
       const slot = document.createElement('div');
       slot.style.cssText = 'display:grid;justify-items:center;gap:8px;width:96px';

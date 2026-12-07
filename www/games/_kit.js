@@ -124,13 +124,23 @@
       if (!live) return;
       const dt = Math.min(2.5, (now - last) / 16.667 || 1);
       last = now;
-      fn(dt, now);
+      /* a frame must not disarm the loop, and it must not vanish either: an
+         unguarded throw leaves raf unre-armed, so one bad draw blanks the toy
+         for the rest of the session; a toy's own empty catch hides the same
+         throw with no trace. Catch here, keep the first error, keep drawing. */
+      try {
+        fn(dt, now);
+      } catch (e) {
+        if (!err) { err = e; console.error('toy frame:', e); }
+      }
       raf = requestAnimationFrame(tick);
     };
+    let err = null;
     return {
       start() { if (live) return; live = true; last = performance.now(); raf = requestAnimationFrame(tick); },
       stop() { live = false; cancelAnimationFrame(raf); },
-      get live() { return live; }
+      get live() { return live; },
+      get error() { return err; }
     };
   };
 
