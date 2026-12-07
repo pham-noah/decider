@@ -118,6 +118,18 @@
     };
   })();
 
+  /* The first error any frame threw, and one console line per labelled frame:
+     toys that catch their own draw error used to swallow it into nothing, so a
+     half-painted card looked like a design choice. */
+  kit.err = null;
+  kit.keep = function (e, label) {
+    label = label || 'toy';
+    if (kit.err == null) kit.err = e;
+    kit.seen = kit.seen || {};
+    if (!kit.seen[label]) { kit.seen[label] = 1; console.error(label + ' frame:', e); }
+    return e;
+  };
+
   kit.loop = function (fn) {
     let live = false, raf = 0, last = 0;
     const tick = (now) => {
@@ -131,7 +143,8 @@
       try {
         fn(dt, now);
       } catch (e) {
-        if (!err) { err = e; console.error('toy frame:', e); }
+        if (!err) err = e;
+        kit.keep(e);
       }
       raf = requestAnimationFrame(tick);
     };

@@ -902,7 +902,7 @@
       if (dropOff > 0) dropOff = Math.max(0, dropOff - (540 + 1040 * diff()) * sdt);
       step(sdt);
       draw(g);
-    } catch (e) {}
+    } catch (e) { K.keep(e, 'bowling'); }
   }
 
   const at = (e) => {

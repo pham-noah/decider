@@ -145,7 +145,7 @@
       const gg = K.fit(cv());
       if (!g || Math.abs(g.w - gg.w) > .5 || Math.abs(g.h - gg.h) > .5) layout();
       step(dt); draw();
-    } catch (e) {}
+    } catch (e) { K.keep(e, 'press'); }
   }
 
   const at = (e) => { const r = cv().getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };

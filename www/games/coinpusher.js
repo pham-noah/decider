@@ -482,7 +482,7 @@
       step(Math.min(.05, dt / 60));
       if (pulse > 0) pulse = Math.max(0, pulse - dt * .05);
       paint();
-    } catch (e) {}
+    } catch (e) { K.keep(e, 'coinpusher'); }
   }
 
   const at = (e) => {

@@ -523,7 +523,7 @@
       if (!geo || Math.abs(geo.w - g.w) > .5 || Math.abs(geo.h - g.h) > .5) layout();
       step(Math.min(.05, dt / 60));
       draw(g);
-    } catch (e) {}
+    } catch (e) { K.keep(e, 'ringtoss'); }
   }
 
   K && window.DECIDER_GAMES.push({
