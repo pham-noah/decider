@@ -17,6 +17,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname, posix } from "node:path";
 import { fileURLToPath } from "node:url";
 import { stampOf } from "./stamp.mjs";
+import { grab } from "./grab.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const www = join(root, "www");
 let fails = 0;
@@ -50,9 +51,9 @@ const modules = readdirSync(join(www, "games"))
 const ordered = ["_kit.js", ...modules.filter((f) => f !== "_kit.js")];
 
 const tagBlock = (html.match(/<!-- games:start -->([\s\S]*?)<!-- games:end -->/) || [])[1] || "";
-const linked = [...tagBlock.matchAll(/src="games\/([^"?]+)/g)].map((m) => m[1]);
+const linked = grab(/src="games\/([^"?]+)/g, tagBlock);
 const cacheBlock = (sw.match(/\/\* games:start \*\/([\s\S]*?)\/\* games:end \*\//) || [])[1] || "";
-const precached = [...cacheBlock.matchAll(/"games\/([^"]+)"/g)].map((m) => m[1]);
+const precached = grab(/"games\/([^"]+)"/g, cacheBlock);
 
 const sameList = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
 if (sameList(linked, ordered)) ok(`${ordered.length} game modules linked in index.html, _kit.js first`);
@@ -87,7 +88,7 @@ const cache = (sw.match(/const CACHE = "([^"]*)"/) || [])[1];
 if (cache === expected) ok(`sw.js CACHE ${cache} matches www/`);
 else bad(`sw.js CACHE is stale (${cache}, www/ hashes to ${expected})`, "  (run: npm run pwa:bump)");
 
-const stamps = [...new Set([...html.matchAll(/\?v=([0-9a-f]+)/g)].map((m) => m[1]))];
+const stamps = [...new Set(grab(/\?v=([0-9a-f]+)/g, html))];
 if (stamps.length === 1 && "decider-" + stamps[0] === expected) ok(`index.html ?v=${stamps[0]} matches www/`);
 else
   bad(
@@ -100,8 +101,7 @@ else
 // precache list: one missing file there makes addAll() reject, the service
 // worker never installs, and the PWA silently loses offline mode entirely.
 const onDisk = (rel) => existsSync(join(www, ...posix.normalize(rel).split("/")));
-const refs = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
-  .map((m) => m[1])
+const refs = grab(/(?:src|href)="([^"]+)"/g, html)
   .filter((u) => !/^(?:[a-z]+:|\/\/|#|data:)/i.test(u))
   .map((u) => u.split(/[?#]/)[0])
   .filter((u) => u && !u.startsWith("/"));
@@ -110,8 +110,7 @@ if (!missing.length) ok(`${new Set(refs).size} local references in index.html re
 else bad("index.html points at files that are not in www/", "  " + missing.join("\n  "));
 
 const css = existsSync(join(www, "fonts.css")) ? read(join(www, "fonts.css")) : "";
-const cssRefs = [...css.matchAll(/url\((['"]?)([^'")]+)\1\)/g)]
-  .map((m) => m[2])
+const cssRefs = grab(/url\((['"]?)([^'")]+)\1\)/g, css, 2)
   .filter((u) => !/^(?:[a-z]+:|\/\/|data:)/i.test(u))
   .map((u) => u.split(/[?#]/)[0]);
 missing = [...new Set(cssRefs)].filter((u) => !onDisk(u.startsWith("/") ? u.slice(1) : u));
@@ -119,7 +118,7 @@ if (!missing.length) ok(`${new Set(cssRefs).size} font url()s in fonts.css resol
 else bad("fonts.css points at files that are not in www/", "  " + missing.join("\n  "));
 
 const filesBlock = (sw.match(/const FILES = \[([\s\S]*?)\];/) || [])[1] || "";
-const cached = [...filesBlock.matchAll(/"([^"]+)"/g)].map((m) => m[1]).filter((f) => f !== "./");
+const cached = grab(/"([^"]+)"/g, filesBlock).filter((f) => f !== "./");
 missing = cached.filter((f) => !onDisk(f));
 if (!missing.length) ok(`${cached.length} sw.js precache entries exist`);
 else bad("sw.js precaches files that are not in www/ (breaks offline install)", "  " + missing.join("\n  "));

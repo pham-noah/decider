@@ -12,6 +12,7 @@ import { readFileSync, writeFileSync, unlinkSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { grab } from './grab.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = join(root, '_chk_inline.js');
@@ -26,7 +27,7 @@ const check = (label, file) => {
 };
 
 const html = readFileSync(join(root, 'www', 'index.html'), 'utf8');
-const blocks = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+const blocks = grab(/<script\b[^>]*>([\s\S]*?)<\/script>/g, html);
 writeFileSync(tmp, blocks.join('\n;\n'));
 try { check('www/index.html (inline, ' + blocks.length + ' blocks)', tmp); }
 finally { try { unlinkSync(tmp); } catch (e) {} }
