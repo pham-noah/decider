@@ -1,0 +1,13 @@
+# unslop 0.1.7 config.
+#
+# `empty-catch` is the one rule that fires here, and every hit is deliberate:
+# the toys probe optional features (vibration, pointer capture, WebAudio, the
+# confetti buffer, localStorage) where the absence of the API *is* the answer.
+# Recorded errors are the ones that matter — a toy's own frame catch calls
+# K.keep(), so a broken draw is reported once instead of vanishing.
+#
+# Rule ids come from `unslop --list-rules`; `version: 2` is required.
+version: 2
+rules:
+  empty-catch:
+    enabled: false
