@@ -1,3 +1,6 @@
+> **Discontinued.** No further releases or fixes — Decider stops here.
+> If you want to keep working on it, fork it.
+
 # Decider
 
 The decision you cannot make, made for you — a wheel, a coin, dice, a finger chooser,
