@@ -11,6 +11,10 @@ One web app in `www/`, shipped three ways: the browser as an offline PWA, Androi
 (`android/`, Capacitor 8) and Windows (`src-tauri/`, Tauri 2). No account, no
 analytics, no ads, nothing on the network but a daily version check you can turn off.
 
+<p align="center">
+  <a href="https://discord.gg/tz42eZyNtD"><img src="https://img.shields.io/badge/Discord-join-5865F2?style=flat-square&logo=discord&logoColor=white" alt="Join the Discord"></a>
+</p>
+
 ## What is in it
 
 **39 tiles.** Six deciders (Wheel, Coin, Dice, Fingers, Bottle, Oracle), three quick
